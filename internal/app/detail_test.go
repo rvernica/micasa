@@ -116,8 +116,8 @@ func TestDetailTabHasServiceLogSpecs(t *testing.T) {
 	_ = m.openServiceLogDetail(1, "Test")
 
 	tab := m.effectiveTab()
-	require.Len(t, tab.Specs, 5)
-	expected := []string{"ID", "Date", "Performed By", "Cost", "Notes"}
+	require.Len(t, tab.Specs, 6)
+	expected := []string{"ID", "Date", "Performed By", "Cost", "Notes", tabDocuments.String()}
 	for i, want := range expected {
 		assert.Equalf(t, want, tab.Specs[i].Title, "column %d", i)
 	}
@@ -164,12 +164,16 @@ func TestVendorOptions(t *testing.T) {
 
 func TestServiceLogColumnSpecs(t *testing.T) {
 	specs := serviceLogColumnSpecs()
-	require.Len(t, specs, 5)
+	require.Len(t, specs, 6)
 	// Verify the "Performed By" column is flex and linked to vendors.
 	pb := specs[2]
 	assert.True(t, pb.Flex)
 	require.NotNil(t, pb.Link)
 	assert.Equal(t, tabVendors, pb.Link.TargetTab)
+	// Verify the last column is the Documents drilldown.
+	last := specs[len(specs)-1]
+	assert.Equal(t, tabDocuments.String(), last.Title)
+	assert.Equal(t, cellDrilldown, last.Kind)
 }
 
 func TestServiceLogRowsSelfPerformed(t *testing.T) {
@@ -180,7 +184,7 @@ func TestServiceLogRowsSelfPerformed(t *testing.T) {
 			Notes:      "test note",
 		},
 	}
-	_, meta, cellRows := serviceLogRows(entries)
+	_, meta, cellRows := serviceLogRows(entries, map[uint]int{})
 	require.Len(t, cellRows, 1)
 	assert.Equal(t, "Self", cellRows[0][2].Value)
 	assert.Equal(t, uint(1), meta[0].ID)
@@ -196,7 +200,7 @@ func TestServiceLogRowsVendorPerformed(t *testing.T) {
 			Vendor:     data.Vendor{Name: "Acme Plumbing"},
 		},
 	}
-	_, _, cellRows := serviceLogRows(entries)
+	_, _, cellRows := serviceLogRows(entries, map[uint]int{})
 	assert.Equal(t, "Acme Plumbing", cellRows[0][2].Value)
 	assert.Equal(t, uint(5), cellRows[0][2].LinkID)
 }
@@ -208,7 +212,7 @@ func TestServiceLogRowsSelfHasNoLink(t *testing.T) {
 			ServicedAt: time.Date(2026, 1, 1, 0, 0, 0, 0, time.UTC),
 		},
 	}
-	_, _, cellRows := serviceLogRows(entries)
+	_, _, cellRows := serviceLogRows(entries, map[uint]int{})
 	assert.Zero(t, cellRows[0][2].LinkID)
 }
 

@@ -1374,7 +1374,7 @@ func (m *Model) inlineEditServiceLog(id uint, col serviceLogCol) error {
 		)
 	case serviceLogColNotes:
 		m.openInlineInput(id, formServiceLog, "Notes", "", &values.Notes, nil, values)
-	case serviceLogColID:
+	case serviceLogColID, serviceLogColDocs:
 		return m.startEditServiceLogForm(id)
 	}
 	return nil

@@ -914,6 +914,22 @@ var (
 			return a.Name, nil
 		},
 	}
+	serviceLogDocumentDef = detailDef{
+		tabKind: tabMaintenance,
+		subName: tabDocuments.String(),
+		specs:   entityDocumentColumnSpecs,
+		handler: func(id uint) TabHandler { return newEntityDocumentHandler(data.DocumentEntityServiceLog, id) },
+		breadcrumb: func(m *Model, parentName string) string {
+			return parentName + breadcrumbSep + tabDocuments.String()
+		},
+		getName: func(s *data.Store, id uint) (string, error) {
+			entry, err := s.GetServiceLog(id)
+			if err != nil {
+				return "", fmt.Errorf("load service log entry: %w", err)
+			}
+			return entry.ServicedAt.Format(data.DateLayout), nil
+		},
+	}
 )
 
 // Shared getName helpers for defs that resolve the same entity type.
@@ -1002,6 +1018,7 @@ var detailRoutes = []detailRoute{
 	{[]TabKind{tabProjects}, tabDocuments.String(), projectDocumentDef},
 	{[]TabKind{tabIncidents}, tabDocuments.String(), incidentDocumentDef},
 	{[]TabKind{tabAppliances}, tabDocuments.String(), applianceDocumentDef},
+	{[]TabKind{tabMaintenance}, tabDocuments.String(), serviceLogDocumentDef},
 }
 
 // openDetailForRow dispatches a drilldown based on the current tab kind and the
